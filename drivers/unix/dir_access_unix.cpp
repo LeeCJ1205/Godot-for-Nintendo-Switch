@@ -417,6 +417,15 @@ Error DirAccessUnix::rename(String p_path, String p_new_path) {
 		p_new_path = p_new_path.left(-1);
 	}
 
+	// [SWITCH SAVE FIX] libnx newlib rename() cannot overwrite an existing
+	// target on FAT/exFAT. Atomic-save code writes a .writing temp then renames
+	// over the real file -> stalls. Remove destination first (Windows parity).
+#ifdef __SWITCH__
+	struct stat _dst_st;
+	if (stat(p_new_path.utf8().get_data(), &_dst_st) == 0) {
+		::unlink(p_new_path.utf8().get_data());
+	}
+#endif
 	int res = ::rename(p_path.utf8().get_data(), p_new_path.utf8().get_data());
 	if (res != 0 && errno == EXDEV) { // Cross-device move, use copy and remove.
 		Error err = OK;
