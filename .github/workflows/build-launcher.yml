@@ -1,0 +1,25 @@
+name: Build Launcher NRO
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: devkitpro/devkita64:latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build launcher
+        shell: bash
+        run: |
+          cd launcher
+          make
+          ls -lh tshd2d_launcher.nro
+
+      - name: Upload launcher NRO
+        uses: actions/upload-artifact@v4
+        with:
+          name: launcher-nro
+          path: launcher/tshd2d_launcher.nro
