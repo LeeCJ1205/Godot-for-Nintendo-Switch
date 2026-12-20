@@ -1,36 +1,24 @@
-#---------------------------------------------------------------------------------
-# Nintendo Switch launcher NRO Makefile
-#---------------------------------------------------------------------------------
+# Nintendo Switch launcher NRO - uses libnx official switch_rules
 ifeq ($(strip $(DEVKITPRO)),)
   DEVKITPRO := /opt/devkitpro
 endif
-export DEVKITPRO := $(DEVKITPRO)
-DEVKITA64 := $(DEVKITPRO)/devkitA64
-LIBNX := $(DEVKITPRO)/libnx
+export DEVKITPRO
+include $(DEVKITPRO)/libnx/switch_rules
 
-TOPDIR := $(CURDIR)
-SOURCES := src/main.c
-OBJS := $(SOURCES:.c=.o)
 TARGET := tshd2d_launcher
 BUILD := build
+SOURCES := src/main.c
+OBJS := $(SOURCES:.c=.o)
 
-export PATH := $(DEVKITA64)/bin:$(PATH)
-
-CC := $(DEVKITA64)/bin/aarch64-none-elf-gcc
-OBJCOPY := $(DEVKITA64)/bin/aarch64-none-elf-objcopy
-
-CFLAGS := -O2 -fPIE -ffunction-sections -fdata-sections \
-          -Wall -Wextra -Wno-unused-parameter \
-          -I$(LIBNX)/include -D__SWITCH__ -std=gnu11
-LDFLAGS := -specs=$(LIBNX)/switch.specs -L$(LIBNX)/lib -pie -Wl,--gc-sections
+CFLAGS += -O2 -Wall -Wextra -Wno-unused-parameter -std=gnu11
 LIBS := -lnx
 
 .PHONY: all clean
 all: $(TARGET).nro
 
 $(TARGET).nro: $(BUILD)/$(TARGET).elf
-	@echo "  -> NRO $@"
-	@$(OBJCOPY) -S -O binary $< $@
+	@echo "  -> NRO (elf2nro) $@"
+	@$(NRO) $< $@
 
 $(BUILD)/$(TARGET).elf: $(OBJS)
 	@echo "  -> ELF $@"
