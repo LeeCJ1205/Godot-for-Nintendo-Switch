@@ -19,10 +19,10 @@ export PATH := $(DEVKITA64)/bin:$(PATH)
 CC := $(DEVKITA64)/bin/aarch64-none-elf-gcc
 OBJCOPY := $(DEVKITA64)/bin/aarch64-none-elf-objcopy
 
-CFLAGS := -O2 -ffunction-sections -fdata-sections \
+CFLAGS := -O2 -fPIE -ffunction-sections -fdata-sections \
           -Wall -Wextra -Wno-unused-parameter \
           -I$(LIBNX)/include -D__SWITCH__ -std=gnu11
-LDFLAGS := -specs=$(LIBNX)/switch.specs -L$(LIBNX)/lib -Wl,--gc-sections
+LDFLAGS := -specs=$(LIBNX)/switch.specs -L$(LIBNX)/lib -pie -Wl,--gc-sections
 LIBS := -lnx
 
 .PHONY: all clean
