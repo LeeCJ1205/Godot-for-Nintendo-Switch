@@ -11,12 +11,21 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Probe libnx
+        shell: bash
+        run: |
+          echo "=== libnx root ==="
+          ls -la $DEVKITPRO/libnx/ | head -40
+          echo "=== libnx lib ==="
+          ls -la $DEVKITPRO/libnx/lib/ | head -40
+          echo "=== switch.specs ==="
+          cat $DEVKITPRO/libnx/switch.specs 2>/dev/null | head -60
+          echo "=== sample makefile search ==="
+          find $DEVKITPRO -iname "*switch_rules*" 2>/dev/null | head
+
       - name: Build launcher
         shell: bash
         run: |
-          echo "=== switch_rules (first 60) ==="
-          sed -n '1,60p' $DEVKITPRO/libnx/switch_rules.mk
-          echo "=== make ==="
           cd launcher
           make clean || true
           make
