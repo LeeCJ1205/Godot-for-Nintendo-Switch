@@ -1,43 +1,39 @@
-# Nintendo Switch launcher NRO - hand-written libnx build
+#---------------------------------------------------------------------------------
+# Nintendo Switch launcher NRO (standard devkitPro libnx template)
+#---------------------------------------------------------------------------------
+.SUFFIXES:
 ifeq ($(strip $(DEVKITPRO)),)
-  DEVKITPRO := /opt/devkitpro
+$(error "Please set DEVKITPRO in your environment")
 endif
-export DEVKITPRO
-DEVKITA64 := $(DEVKITPRO)/devkitA64
-LIBNX := $(DEVKITPRO)/libnx
+TOPDIR ?= $(CURDIR)
+include $(DEVKITPRO)/libnx/switch_rules
 
-TARGET := tshd2d_launcher
-BUILD := build
-SOURCES := src/main.c
-OBJS := $(SOURCES:.c=.o)
+TARGET   := tshd2d_launcher
+BUILD    := build
+SOURCES  := src
+DATA     := data
+INCLUDES :=
 
-export PATH := $(DEVKITA64)/bin:$(PATH)
-CC := $(DEVKITA64)/bin/aarch64-none-elf-gcc
-ELF2NRO := $(DEVKITPRO)/tools/bin/elf2nro
+# ARCH must match libnx: -fPIE for the -pie in switch.specs
+ARCH := -march=armv8-a+crc+crypto -mtune=cortex-a57 -mtp=soft -fPIE
 
-# GCC 15 emits packed relative relocs into .rodata; switch.specs has -z text which
-# rejects them. Disable packed relocs to match libnx's switch.ld expectations.
-CFLAGS := -O2 -fPIE -Wall -Wextra -Wno-unused-parameter \
-          -I$(LIBNX)/include -D__SWITCH__ -std=gnu11
-LDFLAGS := -specs=$(LIBNX)/switch.specs -L$(LIBNX)/lib \
-           -Wl,-z,nopack-relative-relocs
-LIBS := -lnx
+CFLAGS   := -g -Wall -O2 -ffunction-sections $(ARCH) $(INCLUDE) -D__SWITCH__
+CXXFLAGS := $(CFLAGS) -fno-exceptions -std=gnu++20
+ASFLAGS  := -g $(ARCH)
+LDFLAGS  := -specs=$(LIBNX)/switch.specs -g $(ARCH) -Wl,-Map,$(notdir $*.map)
+LIBS     := -lnx
 
+#---------------------------------------------------------------------------------
 .PHONY: all clean
 all: $(TARGET).nro
 
 $(TARGET).nro: $(BUILD)/$(TARGET).elf
 	@echo "  -> NRO $@"
-	@$(ELF2NRO) $< $@
+	@$(NRO) $< $@
 
 $(BUILD)/$(TARGET).elf: $(OBJS)
 	@echo "  -> ELF $@"
-	@mkdir -p $(BUILD)
 	@$(CC) $(LDFLAGS) -o $@ $^ $(LIBS)
 
-%.o: %.c
-	@echo "  -> CC $<"
-	@$(CC) $(CFLAGS) -c -o $@ $<
-
 clean:
-	rm -rf $(BUILD) $(TARGET).nro $(OBJS)
+	rm -rf $(BUILD) $(TARGET).nro
