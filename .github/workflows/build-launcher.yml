@@ -14,7 +14,11 @@ jobs:
       - name: Build launcher
         shell: bash
         run: |
+          echo "DEVKITPRO=$DEVKITPRO"
+          ls -la $DEVKITPRO/libnx/include/switch.h
+          ls $DEVKITPRO/devkitA64/bin/ | grep gcc
           cd launcher
+          make clean || true
           make
           ls -lh tshd2d_launcher.nro
 
