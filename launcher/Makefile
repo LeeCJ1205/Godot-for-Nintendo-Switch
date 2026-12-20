@@ -1,10 +1,12 @@
 #---------------------------------------------------------------------------------
 # Nintendo Switch launcher NRO Makefile
 #---------------------------------------------------------------------------------
-.SUFFIXES:
 ifeq ($(strip $(DEVKITPRO)),)
-$(error "DEVKITPRO is not set. Use the devkitpro/devkita64 docker image.")
+  DEVKITPRO := /opt/devkitpro
 endif
+export DEVKITPRO := $(DEVKITPRO)
+DEVKITA64 := $(DEVKITPRO)/devkitA64
+LIBNX := $(DEVKITPRO)/libnx
 
 TOPDIR := $(CURDIR)
 SOURCES := src/main.c
@@ -12,10 +14,15 @@ OBJS := $(SOURCES:.c=.o)
 TARGET := tshd2d_launcher
 BUILD := build
 
-CFLAGS := -g -O2 -ffunction-sections -fdata-sections \
+export PATH := $(DEVKITA64)/bin:$(PATH)
+
+CC := $(DEVKITA64)/bin/aarch64-none-elf-gcc
+OBJCOPY := $(DEVKITA64)/bin/aarch64-none-elf-objcopy
+
+CFLAGS := -O2 -ffunction-sections -fdata-sections \
           -Wall -Wextra -Wno-unused-parameter \
           -I$(LIBNX)/include -D__SWITCH__ -std=gnu11
-LDFLAGS := -specs=$(LIBNX)/switch.specs -g -Wl,--gc-sections
+LDFLAGS := -specs=$(LIBNX)/switch.specs -Wl,--gc-sections
 LIBS := -lnx
 
 .PHONY: all clean
