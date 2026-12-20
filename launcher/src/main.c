@@ -45,7 +45,6 @@ int main(int argc, char **argv) {
     while (appletMainLoop()) {
         padUpdate(&pad);
         u64 kDown = padGetButtonsDown(&pad);
-        u64 kHeld = padGetButtons(&pad);
 
         if (kDown & HidNpadButton_Plus) {
             break;  // exit to hbmenu
