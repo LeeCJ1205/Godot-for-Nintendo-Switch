@@ -14,9 +14,9 @@ jobs:
       - name: Build launcher
         shell: bash
         run: |
-          echo "DEVKITPRO=$DEVKITPRO"
-          ls -la $DEVKITPRO/libnx/include/switch.h
-          ls $DEVKITPRO/devkitA64/bin/ | grep gcc
+          echo "=== switch_rules (first 60) ==="
+          sed -n '1,60p' $DEVKITPRO/libnx/switch_rules.mk
+          echo "=== make ==="
           cd launcher
           make clean || true
           make
